@@ -1,34 +1,31 @@
 # Playwright Browser Control
 
-A dedicated MCP service housed in the `playwright-browser-control/` subdirectory of the Onyebuchiebenezer repository. It is intentionally isolated from the repository's existing website files.
+A dedicated MCP service housed in the `playwright-browser-control/` subdirectory of the Onyebuchiebenezer repository.
 
 ## Current status
 
-This is the initial source foundation, **not a completed or production-ready integration**.
+The Vercel deployment is live. The MCP server now includes a **read-only remote browser navigation tool**.
 
-Included:
-- Next.js Node.js service scaffold
+Implemented:
+- Next.js service on Vercel
 - MCP Streamable HTTP endpoint at `/api/mcp`
 - Health endpoint at `/api/health`
-- Environment-variable template
-- Initial MCP tools for checking configuration and describing navigation
+- Temporary bearer-token gate
+- Remote Chromium connection through Playwright CDP
+- `browser_status` and read-only `browser_navigate` tools
+- Basic rejection of local/private IP literals and local hostnames
 
-Not yet implemented:
-- OAuth 2.1 authorization, dynamic client registration, consent, and token issuance
-- Actual remote Playwright/CDP browser actions
-- Per-user browser sessions and storage isolation
-- SSRF protections, egress controls, rate limits, audit logging, and distributed locking
-- Build and end-to-end verification
+Still required before ChatGPT connection:
+- Configure a real remote Chromium CDP endpoint in Vercel as `BROWSER_WS_ENDPOINT`
+- Replace temporary bearer-token authentication with a complete OAuth 2.1 authorization server
+- Add stronger SSRF protections, DNS/IP egress controls, per-user session isolation, rate limits, audit logging, and abuse controls
+- Test the MCP handshake and browser actions end to end
 
-The temporary bearer-token gate is for scaffolding only. Do not expose this endpoint publicly as a finished ChatGPT connection.
+## Browser runtime
 
-## Requirements
+Vercel Functions do not host a persistent browser process. The service connects to a separate remote Chromium provider using Playwright's `chromium.connectOverCDP()`.
 
-- Node.js 20+
-- A Vercel project configured with this directory as its Root Directory
-- A remote Chromium provider exposing a Playwright-compatible CDP WebSocket endpoint
-
-Vercel Functions do not provide a persistent browser process. The browser must run in a separate browser service.
+Set `BROWSER_WS_ENDPOINT` to the complete authenticated WebSocket endpoint in Vercel Project Settings → Environment Variables. Keep the provider token private; do not commit it to GitHub or paste it into public messages.
 
 ## Local development
 
@@ -38,12 +35,10 @@ cp .env.example .env.local
 npm run dev
 ```
 
-## ChatGPT connection target
-
-The intended MCP URL after deployment is:
+## MCP endpoint
 
 ```
 https://YOUR-DEPLOYMENT-DOMAIN/api/mcp
 ```
 
-ChatGPT OAuth connection is a separate required milestone. It must not be considered connected until OAuth discovery, authorization, consent, token exchange, and a real MCP client handshake have all been tested.
+The service is not yet ready to connect to ChatGPT. ChatGPT OAuth discovery, authorization, consent, token exchange, and a real MCP client handshake must be completed and tested first.
